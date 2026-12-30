@@ -1,0 +1,69 @@
+# Maschinenhandel M. Ercetin
+# ACHTUNG: Vor dem Hochladen eine vorhandene .htaccess auf dem Server sichern.
+Options -Indexes
+DirectoryIndex index.html index.php
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Eine Adresse für alle: www auf mh-me.de
+RewriteCond %{HTTP_HOST} ^www\.mh-me\.de$ [NC]
+RewriteRule ^(.*)$ https://mh-me.de/$1 [R=301,L]
+
+# Alte Sprachadressen (?lang=..) der sieben bekannten Seiten
+RewriteCond %{QUERY_STRING} (^|&)lang=en(&|$)
+RewriteRule ^((index|maschinen|maschine|ankauf|kontakt|rechtliches)\.php)?$ /english.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)lang=
+RewriteRule ^$ /? [R=301,L]
+
+# Alte Maschinenseiten
+RewriteCond %{QUERY_STRING} (^|&)id=58(&|$)
+RewriteRule ^maschine\.php$ /maschine-union-t110.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)id=54(&|$)
+RewriteRule ^maschine\.php$ /maschine-burkhardt-weber-mcr-900-hvc.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)id=53(&|$)
+RewriteRule ^maschine\.php$ /maschine-mikron-ucp-710.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)id=57(&|$)
+RewriteRule ^maschine\.php$ /maschine-hoefler-emz-400.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)id=56(&|$)
+RewriteRule ^maschine\.php$ /maschine-leistritz-thommen-rt-400-cca.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)id=52(&|$)
+RewriteRule ^maschine\.php$ /maschine-hembrug-ergonomic.html? [R=301,L]
+RewriteCond %{QUERY_STRING} (^|&)id=51(&|$)
+RewriteRule ^maschine\.php$ /maschine-schaublin-102n.html? [R=301,L]
+RewriteRule ^maschine\.php$ /maschinen.html? [R=301,L]
+
+# Alte Seiten
+RewriteCond %{THE_REQUEST} \s/index\.(php|html)[\s?]
+RewriteRule ^index\.(php|html)$ /? [R=301,L]
+RewriteRule ^(maschinen|ankauf|kontakt|rechtliches)\.php$ /$1.html? [R=301,L]
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript text/javascript application/json image/svg+xml application/xml
+</IfModule>
+
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType text/html "access plus 0 seconds"
+ExpiresByType image/webp "access plus 6 months"
+ExpiresByType image/svg+xml "access plus 6 months"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 week"
+ExpiresByType application/javascript "access plus 1 week"
+ExpiresByType text/javascript "access plus 1 week"
+</IfModule>
+
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+# Nur für die neuen HTML-Seiten, damit vorhandene PHP-Verwaltung nicht eingeschränkt wird
+<FilesMatch "\.html$">
+Header set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src https://www.google.com; form-action 'self'; base-uri 'self'; frame-ancestors 'self'"
+</FilesMatch>
+</IfModule>
